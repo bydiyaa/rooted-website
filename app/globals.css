@@ -1,4 +1,21 @@
 @import "tailwindcss";
-body { font-family: "Nunito", system-ui, sans-serif; background: #1a1030; }
-.pixel { font-family: "Pixelify Sans", "Nunito", system-ui, sans-serif; }
-button, a { cursor: pointer; }
+body {
+  font-family: "Nunito", system-ui, sans-serif;
+  background: #1a1030;
+}
+.pixel {
+  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+.logo {
+  font-family: "Pixelify Sans", system-ui, sans-serif;
+}
+button.pixel,
+a.pixel {
+  text-shadow: none;
+}
+button,
+a {
+  cursor: pointer;
+}
