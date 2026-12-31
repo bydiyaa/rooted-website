@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, stagger } from "animejs";
-import World from "./World";
+import Scenery, { THEME, type Mood } from "./Scenery";
 import { FORM_URL, MOVES, PHOTOS, VIDEOS } from "../lib/content";
 
 const btn =
   "pixel rounded-xl border-b-4 border-black/40 bg-lime-300 px-6 py-3 text-lg font-bold text-black active:translate-y-1 active:border-b-0";
 
-function Clip({ src, fallback }: { src: string; fallback: React.ReactNode }) {
+function Clip({ src, fallback = null }: { src: string; fallback?: React.ReactNode }) {
   if (!src) return <>{fallback}</>;
   return <video src={src} autoPlay muted loop playsInline controls className="max-h-[45vh] w-full rounded-2xl object-cover" />;
 }
@@ -25,10 +25,19 @@ function Hook({ next }: { next: () => void }) {
         <Clip
           src={VIDEOS.hook}
           fallback={
-            <div className="mx-auto flex h-64 w-44 flex-col items-center justify-center rounded-3xl border-4 border-white/30 bg-gradient-to-b from-fuchsia-600 to-indigo-900">
-              <span className="text-5xl">📱</span>
-              <span className="pixel mt-3 text-5xl font-bold tabular-nums">{reels}</span>
-              <span className="text-sm">reels today</span>
+            <div className="relative mx-auto h-56 w-36">
+              <svg viewBox="0 0 36 56" className="h-full w-full" shapeRendering="crispEdges" aria-hidden="true">
+                <path fill="#1b1230" d="M4 0h28v2h2v2h2v48h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2z" />
+                <rect x="3" y="7" width="30" height="40" fill="#7c3aed" />
+                <rect x="3" y="33" width="30" height="14" fill="#4c1d95" />
+                <rect x="14" y="3" width="8" height="2" fill="#6b6385" />
+                <rect x="15" y="49" width="6" height="4" fill="#6b6385" />
+                <path fill="#ff7bb0" d="M27 33h2v1h1v2h-1v1h-1v1h-1v-1h-1v-1h-1v-2h1v-1h1z" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                <span className="logo text-5xl font-bold tabular-nums">{reels}</span>
+                <span className="text-sm">reels today</span>
+              </div>
             </div>
           }
         />
@@ -36,7 +45,7 @@ function Hook({ next }: { next: () => void }) {
       <h1 className="pop pixel text-3xl font-bold sm:text-5xl">
         You&apos;ve scrolled 47 reels today.
         <br />
-        <span className="text-orange-300">Planted 0 trees.</span>
+        <span className="text-rose-800">Planted 0 trees.</span>
       </h1>
       <button className={`pop ${btn}`} onClick={next}>Oof. Continue ▶</button>
     </>
@@ -46,39 +55,27 @@ function Hook({ next }: { next: () => void }) {
 function Future({ next }: { next: () => void }) {
   return (
     <>
-      <p className="pop pixel text-3xl font-bold text-orange-300">PLOT TWIST: it&apos;s 2070</p>
-      <div className="pop w-full">
-        <Clip src={VIDEOS.future} fallback={<World green={false} kids={["sprout", "nia"]} />} />
-      </div>
+      <p className="pop pixel text-3xl font-bold">PLOT TWIST: it&apos;s 2070</p>
+      <Clip src={VIDEOS.future} />
       <h2 className="pop pixel text-3xl font-bold sm:text-5xl">&ldquo;What was a tree?&rdquo;</h2>
-      <p className="pop text-white/80">Nia, age 10. She has never seen one.</p>
+      <p className="pop font-bold">Nia, age 10. She has never seen one.</p>
       <button className={`pop ${btn}`} onClick={next}>Wait, what?! ▶</button>
     </>
   );
 }
 
-function Rewind({ next }: { next: () => void }) {
-  const [fixed, setFixed] = useState(false);
-  const world = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!fixed || !world.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    animate(world.current.querySelectorAll(".tree"), {
-      translateY: [60, 0], opacity: [0, 1], delay: stagger(180), duration: 700, ease: "outBack",
-    });
-  }, [fixed]);
+function Rewind({ next, fixed, fix }: { next: () => void; fixed: boolean; fix: () => void }) {
   return (
     <>
       <h2 className="pop pixel text-3xl font-bold sm:text-5xl">You&apos;re back in {new Date().getFullYear()}.</h2>
-      <div ref={world} className="pop w-full">
-        <Clip src={fixed ? VIDEOS.rewind : ""} fallback={<World green={fixed} />} />
-      </div>
-      <p className="pop text-lg" role="status">
+      <Clip src={fixed ? VIDEOS.rewind : ""} />
+      <p className="pop text-lg font-bold" role="status">
         {fixed ? "See that? One generation can flip the whole map. 🌳" : "Abhi time hai. Fix it."}
       </p>
       {fixed ? (
         <button className={btn} onClick={next}>Show me how ▶</button>
       ) : (
-        <button className={`pop ${btn}`} onClick={() => setFixed(true)}>🌱 Plant it</button>
+        <button className={`pop ${btn}`} onClick={fix}>🌱 Plant it</button>
       )}
     </>
   );
@@ -96,20 +93,20 @@ function Moves({ next }: { next: () => void }) {
             key={m.id}
             onClick={() => setId(m.id)}
             aria-pressed={m.id === id}
-            className={`rounded-xl border-4 p-2 font-bold ${m.id === id ? "border-lime-300 bg-lime-300/20" : "border-white/20"}`}
+            className={`rounded-xl border-4 p-2 font-bold text-white ${m.id === id ? "border-lime-300 bg-[#14522e]" : "border-transparent bg-[#14522e]/75"}`}
           >
             <span className="block text-2xl">{m.icon}</span>
             {m.title}
           </button>
         ))}
       </div>
-      <div className="pop w-full rounded-2xl bg-white/10 p-4 text-left">
+      <div className="pop w-full rounded-2xl bg-[#0f3b22]/90 p-4 text-left text-white">
         <p className="pixel text-xl text-lime-300">{move.line}</p>
         <ul className="mt-2 list-inside list-[square] space-y-1">
           {move.steps.map((s) => <li key={s}>{s}</li>)}
         </ul>
       </div>
-      <p className="pop text-sm text-white/80">Pro tip: plant when the monsoon starts, then water through the first two summers.</p>
+      <p className="pop rounded-xl bg-white/80 px-3 py-2 text-sm text-black">Pro tip: plant when the monsoon starts, then water through the first two summers.</p>
       <button className={`pop ${btn}`} onClick={next}>See the proof ▶</button>
     </>
   );
@@ -129,7 +126,7 @@ function Gallery({ next }: { next: () => void }) {
               </figure>
             ))
           : Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="flex aspect-square items-center justify-center rounded-xl border-4 border-dashed border-white/25 text-sm text-white/70">
+              <div key={i} className="flex aspect-square items-center justify-center rounded-xl border-4 border-dashed border-[#0b2740]/40 bg-white/50 text-sm">
                 Your tree
               </div>
             ))}
@@ -137,9 +134,9 @@ function Gallery({ next }: { next: () => void }) {
       {FORM_URL ? (
         <a className={`pop ${btn}`} href={FORM_URL} target="_blank" rel="noopener noreferrer">Send your tree 🌳</a>
       ) : (
-        <p className="pop pixel rounded-xl bg-white/10 px-5 py-3">Photo submissions opening soon 🌳</p>
+        <p className="pop pixel rounded-xl bg-[#0b2740] px-5 py-3 text-white">Photo submissions opening soon 🌳</p>
       )}
-      <p className="pop text-xs text-white/70">Ask before showing anyone&apos;s face. Under 18? Get a parent&apos;s OK first.</p>
+      <p className="pop rounded-lg bg-white/70 px-3 py-1 text-xs">Ask before showing anyone&apos;s face. Under 18? Get a parent&apos;s OK first.</p>
       <button className={`pop ${btn}`} onClick={next}>One last thing ▶</button>
     </>
   );
@@ -157,7 +154,6 @@ function Finale({ restart }: { restart: () => void }) {
   };
   return (
     <>
-      <div className="pop w-full"><World green kids={["sprout", "nia"]} /></div>
       <h2 className="pop pixel text-3xl font-bold sm:text-5xl">
         Don&apos;t be the brain rot generation.
         <br />
@@ -173,10 +169,14 @@ function Finale({ restart }: { restart: () => void }) {
 }
 
 const SCENES = [Hook, Future, Rewind, Moves, Gallery, Finale];
-const SKY = ["#1a1030", "#2b2724", "#10324a", "#12351f", "#1f2547", "#0f3b2a"];
+const MOODS: Mood[] = ["dead", "city", "hope", "moves", "proof", "final"];
 
 export default function Rooted() {
   const [step, setStep] = useState(0);
+  // Follows the device's "reduce motion" setting until the visitor taps the button.
+  const [motion, setMotion] = useState(false);
+  useEffect(() => setMotion(!matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  const [fixed, setFixed] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const Scene = SCENES[step];
 
@@ -188,22 +188,28 @@ export default function Rooted() {
     });
   }, [step]);
 
-  const next = () => setStep((s) => Math.min(s + 1, SCENES.length - 1));
+  const mood: Mood = step === 2 && fixed ? "saved" : MOODS[step];
+  const go = (n: number) => { setFixed(false); setStep(n); };
+  const next = () => go(Math.min(step + 1, SCENES.length - 1));
 
   return (
-    <div className="min-h-dvh text-white transition-colors duration-700" style={{ background: SKY[step] }}>
-      <header className="mx-auto flex max-w-xl items-center gap-3 p-4">
+    <div className="min-h-dvh" style={{ color: THEME[mood].ink }}>
+      <Scenery mood={mood} motion={motion} />
+      <header className="relative mx-auto flex max-w-xl items-center gap-3 p-4">
         <span className="logo text-xl font-bold">🌱 Rooted</span>
         <div className="flex flex-1 gap-1" aria-label={`Level ${step + 1} of ${SCENES.length}`}>
           {SCENES.map((_, i) => (
-            <span key={i} className={`h-3 flex-1 ${i <= step ? "bg-lime-300" : "bg-white/20"}`} />
+            <span key={i} className={`h-3 flex-1 bg-current ${i <= step ? "" : "opacity-25"}`} />
           ))}
         </div>
+        <button onClick={() => setMotion(!motion)} aria-pressed={motion} aria-label="Background animation" title="Background animation">
+          {motion ? "🍃 On" : "🍃 Off"}
+        </button>
         <a href="/about" className="font-bold underline">About</a>
-        <button className="disabled:invisible" disabled={step === 0} onClick={() => setStep(step - 1)}>◀ Back</button>
+        <button className="disabled:invisible" disabled={step === 0} onClick={() => go(step - 1)}>◀ Back</button>
       </header>
-      <main key={step} ref={stage} className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 pb-10 text-center">
-        <Scene next={next} restart={() => setStep(0)} />
+      <main key={step} ref={stage} className="relative mx-auto flex max-w-xl flex-col items-center gap-4 px-4 pb-[clamp(230px,40vh,420px)] text-center">
+        <Scene next={next} restart={() => go(0)} fixed={fixed} fix={() => setFixed(true)} />
       </main>
     </div>
   );
