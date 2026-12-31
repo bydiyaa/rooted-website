@@ -173,9 +173,8 @@ const MOODS: Mood[] = ["dead", "city", "hope", "moves", "proof", "final"];
 
 export default function Rooted() {
   const [step, setStep] = useState(0);
-  // Follows the device's "reduce motion" setting until the visitor taps the button.
-  const [motion, setMotion] = useState(false);
-  useEffect(() => setMotion(!matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  // Background animation is on by default; the header button turns it off.
+  const [motion, setMotion] = useState(true);
   const [fixed, setFixed] = useState(false);
   const stage = useRef<HTMLElement>(null);
   const Scene = SCENES[step];

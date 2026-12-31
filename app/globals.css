@@ -1,6 +1,7 @@
 @import "tailwindcss";
 body { font-family: "Nunito", system-ui, sans-serif; background: #1a1030; }
-.pixel { font-family: "Fredoka", "Nunito", system-ui, sans-serif; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgb(255 255 255 / 0.25); }
+@font-face { font-family: "Pixelta"; src: url("./fonts/Pixelta.ttf") format("truetype"); font-display: swap; }
+.pixel { font-family: "Pixelta", "Fredoka", system-ui, sans-serif; letter-spacing: 0.02em; }
 .logo { font-family: "Pixelify Sans", system-ui, sans-serif; }
 button.pixel, a.pixel { text-shadow: none; }
 button, a { cursor: pointer; }
